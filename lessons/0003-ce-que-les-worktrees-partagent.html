@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ce que les worktrees partagent | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 3 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Ce que les worktrees partagent</h1>
+<h2>Avant de commencer</h2>
+<div class="exercice saisie" data-attendu="git worktree add \.\./essai/? -b test||git worktree add -b test \.\./essai/?" data-solution="git worktree add ../essai -b test" data-retour="Chemin, puis -b et la branche.">
+  <p class="question">De mémoire : ouvrez un worktree dans <code>../essai</code> sur une nouvelle branche <code>test</code>.</p>
+</div>
+<p class="chapeau">Un worktree isole vos fichiers, pas le dépôt. Presque tous les accidents viennent de cette frontière. Après cette leçon, vous saurez de quel côté tombe chaque chose.</p>
+
+<h2>Un fichier .git au lieu d’un dossier</h2>
+<p>Dans un worktree lié, <code>.git</code> n’est pas un dossier. C’est un petit fichier texte qui renvoie au dépôt d’origine.</p>
+<pre class="copiable"><code>cat ../atelier-titre/.git</code></pre>
+<pre class="sortie"><code>gitdir: /projets/atelier/.git/worktrees/atelier-titre</code></pre>
+<aside class="note">Le détail de ces fichiers est décrit dans <a href="https://git-scm.com/docs/gitrepository-layout">gitrepository-layout</a>.</aside>
+<p>Ce sous-dossier privé garde ce qui est propre au worktree : son <code>HEAD</code> et son index. Tout le reste est lu dans le <code>.git</code> commun.</p>
+
+<h2>La règle</h2>
+<aside class="note">La documentation dit que le nouveau worktree partage « tout sauf les fichiers propres à chaque worktree, comme HEAD, index, etc. ». <a href="https://git-scm.com/docs/git-worktree">git worktree add</a></aside>
+<ul>
+<li><strong>Propre à chaque worktree :</strong> les fichiers sur le disque, <code>HEAD</code> (la branche ouverte) et l’index (ce que <code>git add</code> a préparé).</li>
+<li><span class="partage">Partagé par tous :</span> les commits, les branches, les tags, les remises (<code>stash</code>), la configuration et les hooks.</li>
+</ul>
+<p>Conséquence pratique : un seul <code>git fetch</code> met à jour tous les worktrees, et une branche créée dans un dossier est visible depuis tous les autres.</p>
+
+<h2>Trois pièges</h2>
+<h3>Une branche ne s’ouvre que dans un worktree à la fois</h3>
+<pre class="sortie"><code>fatal: 'titre' is already used by worktree at '/projets/atelier-titre'</code></pre>
+<p>Ce refus vous protège. Si deux dossiers ouvraient la même branche, un commit dans l’un déplacerait l’étiquette sous les pieds de l’autre. Dans <code>git branch</code>, un <code>+</code> signale une branche ouverte ailleurs.</p>
+<h3>Le stash est commun</h3>
+<p>Une remise créée dans un dossier apparaît dans tous. Si un agent lance <code>git stash pop</code> dans son worktree, il peut dépiler la vôtre. Entre worktrees, préférez un commit provisoire sur la branche.</p>
+<h3>Les fichiers ignorés ne suivent pas, et disparaissent sans bruit</h3>
+<p>Un nouveau worktree ne contient que les fichiers suivis par Git. Il n’a ni <code>.env</code> ni <code>node_modules</code>. À l’inverse, <code>git worktree remove</code> ne vous avertit pas pour les fichiers ignorés : un <code>.env</code> modifié dans ce dossier est supprimé avec lui.</p>
+
+<h2>Triez</h2>
+<div class="exercice tri" data-cases="propre:Propre|commun:Partagé">
+  <p data-case="commun" data-retour="Les commits vivent dans le dépôt commun. C'est ce qui permet de fusionner sans rien pousser.">Un commit que vous venez de faire</p>
+  <p data-case="propre" data-retour="Tant qu'il n'est pas commité, il n'existe que sur le disque, dans ce dossier.">Un fichier modifié mais non commité</p>
+  <p data-case="commun" data-retour="refs/stash est une référence partagée.">Une remise faite avec <code>git stash</code></p>
+  <p data-case="propre" data-retour="L'index appartient au worktree.">Ce que <code>git add</code> a préparé</p>
+  <p data-case="commun" data-retour="Les hooks sont lus dans le dépôt commun. Ils s'exécutent aussi pour l'agent.">Un hook <code>pre-commit</code></p>
+  <p data-case="propre" data-retour="Chaque worktree a son HEAD.">La branche ouverte</p>
+  <p data-case="propre" data-retour="Il est ignoré par Git, donc chaque dossier a le sien, ou n'en a pas.">Le fichier <code>.env</code></p>
+  <p data-case="commun" data-retour="Toutes les branches sont dans le dépôt commun.">Une branche fraîchement créée</p>
+</div>
+
+<div class="exercice qcm">
+  <p class="question">Votre agent supprime la branche <code>essai</code>, fermée partout, depuis son worktree. Et chez vous ?</p>
+  <div class="choix">
+    <button type="button" data-retour="La liste des branches n'est pas propre au dossier.">Elle reste visible dans votre dossier</button>
+    <button type="button" data-juste data-retour="Il n'y a qu'une liste de branches. Un worktree n'est pas une barrière de sécurité.">Elle disparaît aussi de votre dossier</button>
+    <button type="button" data-retour="Un fetch ne recrée pas vos branches locales.">Elle revient après un prochain fetch</button>
+  </div>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://git-scm.com/docs/git-worktree#_refs">La section Refs de la documentation</a>, elle donne la règle exacte de ce qui est partagé et de ce qui ne l’est pas.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><a href="0002-ouvrir-utiliser-fermer.html">Précédente : Ouvrir, utiliser et fermer un worktree</a><a href="0004-installer-un-agent-a-cote.html">Suivante : Installer un agent à côté de vous</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

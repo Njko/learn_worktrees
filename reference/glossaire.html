@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossaire | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><a href="commandes.html">Les commandes</a> <a href="branche-ou-worktree.html">Branche ou worktree</a> <a href="travailler-avec-un-agent.html">Travailler avec un agent</a></nav>
+<h1>Glossaire</h1>
+<p>Le vocabulaire employé dans tout le cours.</p>
+<dl>
+<dt><strong>Dépôt</strong></dt><dd>L’historique et ses références, rangés dans le dossier <code>.git</code> du worktree principal.</dd>
+<dt><strong>Commit</strong></dt><dd>Un instantané du projet, relié à celui qui le précède.</dd>
+<dt><strong>Branche</strong></dt><dd>Un nom qui pointe sur un commit et avance à chaque nouveau commit.</dd>
+<dt><strong>HEAD</strong></dt><dd>Le pointeur qui dit quelle branche est ouverte dans un worktree. Chaque worktree a le sien.</dd>
+<dt><strong>Index</strong></dt><dd>Ce que <code>git add</code> a préparé pour le prochain commit. Chaque worktree a le sien.</dd>
+<dt><strong>Worktree</strong></dt><dd>Un dossier de travail relié à un dépôt. La documentation française parle parfois d’« arbre de travail ».</dd>
+<dt><strong>Worktree principal</strong></dt><dd>Celui créé par <code>git init</code> ou <code>git clone</code>. Il ne peut pas être supprimé par <code>git worktree remove</code>.</dd>
+<dt><strong>Worktree lié</strong></dt><dd>Un worktree ajouté par <code>git worktree add</code>.</dd>
+<dt><strong>Ouvrir une branche</strong></dt><dd>L’extraire dans un worktree. Une branche n’est ouverte que dans un worktree à la fois.</dd>
+<dt><strong>Fichier ignoré</strong></dt><dd>Un fichier que <code>.gitignore</code> exclut du suivi, comme <code>.env</code>. Il n’est pas copié dans un nouveau worktree.</dd>
+<dt><strong>Remise</strong></dt><dd>Des modifications mises de côté par <code>git stash</code>. La pile est commune à tous les worktrees.</dd>
+<dt><strong>Conflit textuel</strong></dt><dd>Deux branches modifient les mêmes lignes. Git le signale.</dd>
+<dt><strong>Conflit sémantique</strong></dt><dd>Deux changements fusionnent sans heurt, mais le résultat est faux. Seuls les tests le voient.</dd>
+<dt><strong>Verrou</strong></dt><dd>Une marque posée par <code>git worktree lock</code> qui empêche de déplacer, supprimer ou nettoyer un worktree.</dd>
+</dl>
+</main>
+</body>
+</html>

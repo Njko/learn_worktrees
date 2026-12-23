@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dépanner et ranger | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 6 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Dépanner et ranger</h1>
+<h2>Avant de commencer</h2>
+<div class="exercice saisie" data-attendu="git diff main\.\.\.agent/facture" data-solution="git diff main...agent/facture" data-retour="Avec trois points.">
+  <p class="question">De mémoire : quelle commande montre les changements de <code>agent/facture</code> depuis son départ de <code>main</code> ?</p>
+</div>
+<p class="chapeau">Tôt ou tard, vous supprimerez un worktree à la main ou vous déplacerez un dossier. Rien de grave : il suffit de savoir lire <code>git worktree list</code>. Vous allez casser deux worktrees exprès, puis les réparer.</p>
+
+<h2>Casser, puis réparer</h2>
+<p>Reprenez le dépôt <code>atelier</code> de la leçon 2, ou n’importe quel dépôt d’essai.</p>
+<ol class="etapes">
+<li><p><strong>Ouvrez deux worktrees et maltraitez-les.</strong> L’un est effacé sans prévenir Git, l’autre est déplacé.</p>
+<pre class="copiable"><code>git worktree add ../essai-a
+git worktree add ../essai-b
+rm -r ../essai-a
+mv ../essai-b ../essai-c
+git worktree list</code></pre>
+<pre class="sortie"><code>/projets/atelier  9f9e6a3 [main]
+/projets/essai-a  9f9e6a3 [essai-a] prunable
+/projets/essai-b  9f9e6a3 [essai-b] prunable</code></pre>
+<p><code>prunable</code> veut dire que Git ne trouve plus le dossier. Attention : il l’affiche dans les deux cas, alors que le second dossier existe toujours.</p></li>
+<li><p><strong>Réparez d’abord le dossier déplacé.</strong> Si vous nettoyez avant, Git oubliera aussi celui-là.</p>
+<pre class="copiable"><code>git worktree repair ../essai-c</code></pre>
+<aside class="note"><code>git worktree move</code> déplace un dossier sans rien casser. <code>repair</code> sert quand le mal est fait. <a href="https://git-scm.com/docs/git-worktree">Documentation</a></aside></li>
+<li><p><strong>Oubliez le dossier effacé.</strong> <code>-n</code> montre ce qui serait retiré, sans rien faire.</p>
+<pre class="copiable"><code>git worktree prune -n -v
+git worktree prune -v
+git worktree list</code></pre>
+<p>Les branches <code>essai-a</code> et <code>essai-b</code> sont toujours là. <code>prune</code> ne retire que l’enregistrement du dossier.</p></li>
+<li><p><strong>Rangez.</strong></p>
+<pre class="copiable"><code>git worktree remove ../essai-c
+git branch -d essai-a essai-b</code></pre></li>
+</ol>
+
+<h2>Protéger un worktree occupé</h2>
+<p>Un verrou empêche un worktree d’être déplacé, supprimé ou nettoyé. Il est utile pendant qu’un agent tourne longtemps.</p>
+<pre class="copiable"><code>git worktree lock --reason "agent en cours" ../boutique-facture</code></pre>
+<p>Claude Code pose lui-même ce verrou sur les worktrees de ses agents. Si <code>remove</code> refuse à cause d’un verrou, vérifiez que l’agent a bien fini, puis utilisez <code>git worktree unlock</code>.</p>
+
+<h2>Le rituel de fin</h2>
+<p>Les worktrees oubliés prennent de la place, surtout avec leurs dépendances. Une fois par semaine, ou à la fin d’un lot de tâches :</p>
+<pre class="copiable"><code>git worktree list
+git branch --merged main</code></pre>
+<p>La première commande montre ce qui reste ouvert, la seconde ce qui est déjà intégré à <code>main</code>. Pour chaque branche intégrée, fermez le worktree, puis supprimez la branche.</p>
+<aside class="note">La documentation déconseille les worktrees multiples sur un dépôt qui contient des sous-modules : leur prise en charge est incomplète. <a href="https://git-scm.com/docs/git-worktree#_bugs">Section Bugs</a></aside>
+
+<h2>Bilan du cours</h2>
+<p>Ces questions mélangent les six leçons, volontairement. Répondez sans remonter dans les pages.</p>
+<div class="exercice qcm">
+  <p class="question"><code>git switch panier</code> répond « already used by worktree ». Que faire ?</p>
+  <div class="choix">
+    <button type="button" data-juste data-retour="La branche y est déjà ouverte. Git vous donne même le chemin.">Aller travailler dans le dossier indiqué</button>
+    <button type="button" data-retour="Vous auriez deux dossiers sur la même branche, qui se désynchronisent.">Forcer l’ouverture avec une option Git</button>
+    <button type="button" data-retour="Vous risquez de perdre des commits pour rien.">Supprimer puis recréer la branche panier</button>
+  </div>
+</div>
+<div class="exercice qcm">
+  <p class="question">L’agent se plaint qu’une variable d’environnement manque. Quelle cause est la plus probable ?</p>
+  <div class="choix">
+    <button type="button" data-retour="Possible, mais les variables locales ne sont en général pas commitées.">Sa branche part d’un ancien commit</button>
+    <button type="button" data-juste data-retour="Il est ignoré par Git. Copiez-le, ou utilisez .worktreeinclude.">Le fichier <code>.env</code> n’a pas suivi</button>
+    <button type="button" data-retour="La configuration Git n'a rien à voir avec votre .env.">Le dépôt partagé est mal configuré</button>
+  </div>
+</div>
+<div class="exercice saisie" data-attendu="git worktree repair \.\./api/?" data-solution="git worktree repair ../api" data-retour="On donne le nouvel emplacement.">
+  <p class="question">Vous avez déplacé <code>../boutique-api</code> vers <code>../api</code> avec l’explorateur de fichiers. Rétablissez le lien.</p>
+</div>
+<div class="exercice qcm">
+  <p class="question">Un correctif de deux minutes, dossier propre, aucun agent en route. Que choisir ?</p>
+  <div class="choix">
+    <button type="button" data-juste data-retour="Rien ne se passe en parallèle, donc un second dossier n'apporte rien.">Une branche dans votre dossier actuel</button>
+    <button type="button" data-retour="Ça marche, mais vous payez l'installation du dossier pour rien.">Un worktree et sa nouvelle branche</button>
+    <button type="button" data-retour="Encore plus lourd, et ses commits ne sont pas partagés.">Un clone séparé de votre dépôt</button>
+  </div>
+</div>
+<div class="exercice tri" data-cases="b:Branche seule|w:Worktree">
+  <p data-case="w" data-retour="Deux auteurs en même temps, donc deux dossiers.">Un agent code pendant que vous continuez</p>
+  <p data-case="b" data-retour="L'une après l'autre : un dossier suffit.">Vous enchaînez deux petites tâches</p>
+  <p data-case="w" data-retour="Le cas d'école de la documentation : ouvrez un worktree, corrigez, fermez.">Urgence, alors que votre dossier est en chantier</p>
+  <p data-case="w" data-retour="Il faut les deux jeux de fichiers sur le disque en même temps.">Vous comparez deux versions qui tournent</p>
+  <p data-case="b" data-retour="Une étiquette sur un commit suffit.">Vous isolez une idée sans y revenir aujourd’hui</p>
+</div>
+<p>Le vrai test se passe hors de ces pages. Choisissez une petite tâche dans un de vos projets, confiez-la à un agent dans son worktree et suivez <a href="../reference/travailler-avec-un-agent.html">la liste de contrôle</a> jusqu’au bout.</p>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://git-scm.com/docs/git-worktree#_commands">Les sous-commandes prune, repair et lock</a>, la section Commands de la documentation, courte et précise.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><a href="0005-integrer-le-travail-de-lagent.html">Précédente : Intégrer le travail de l’agent</a><a href="../index.html">Retour au sommaire</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

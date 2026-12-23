@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Une branche n’est pas un dossier | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 1 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Une branche n’est pas un dossier</h1>
+<p class="chapeau">Les branches et les worktrees ne sont pas deux façons de faire la même chose. Une branche est un nom posé sur un commit. Un worktree est un dossier. À la fin de cette leçon, vous saurez prédire lequel des deux bouge quand vous tapez une commande.</p>
+
+<h2>La branche est une étiquette</h2>
+<aside class="note">Pro Git définit la branche comme « un pointeur léger et déplaçable vers un de ces commits ». <a href="https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Les-branches-en-bref">Les branches en bref</a></aside>
+<p>Une branche ne contient pas de fichiers. C’est un pointeur vers un commit. Quand vous commitez, l’étiquette de la branche courante avance sur le nouveau commit, et les autres ne bougent pas.</p>
+<p>Git sait sur quelle branche vous êtes grâce à un second pointeur, <code>HEAD</code>. Changer de branche déplace <code>HEAD</code>, puis réécrit les fichiers de votre dossier pour qu’ils correspondent au commit visé.</p>
+
+<h2>Le worktree est l’établi</h2>
+<aside class="note">« Un dépôt Git peut gérer plusieurs arbres de travail, ce qui permet d’extraire plus d’une branche à la fois. » Traduit de la <a href="https://git-scm.com/docs/git-worktree">documentation de git worktree</a></aside>
+<p>Le dossier où vous éditez vos fichiers est un worktree. Vous en avez toujours eu un, créé par <code>git init</code> ou <code>git clone</code> : le <strong>worktree principal</strong>. La commande <code>git worktree add</code> en ouvre d’autres, dits <strong>worktrees liés</strong>, reliés au même dépôt.</p>
+<p>Avec un seul dossier, <code>HEAD</code> ne peut viser qu’une branche à la fois. Avec deux dossiers, chacun a son propre <code>HEAD</code>, donc sa propre branche ouverte.</p>
+
+<div class="defile"><table>
+<thead><tr><th></th><th>Branche</th><th>Worktree</th></tr></thead>
+<tbody>
+<tr><th>C’est quoi</th><td>Un nom qui pointe sur un commit</td><td>Un dossier avec des fichiers</td></tr>
+<tr><th>Répond à</th><td>Quelle ligne de travail ?</td><td>Où est-ce que je l’édite ?</td></tr>
+<tr><th>Combien</th><td>Autant que vous voulez</td><td>Un par branche ouverte en même temps</td></tr>
+<tr><th>Si on le supprime</th><td>On perd le nom, et l’accès facile aux commits non fusionnés</td><td>On perd les fichiers non commités, pas les commits de la branche</td></tr>
+</tbody></table></div>
+<p>Vous ne choisissez donc pas entre les deux. Un worktree ouvre une branche, et la question est de savoir combien de branches vous avez besoin d’avoir ouvertes au même moment.</p>
+
+<h2>Essayez</h2>
+<p>Ce simulateur imite un dépôt. En haut, l’historique partagé et ses étiquettes. En dessous, les dossiers. Avant chaque commande, dites à voix haute ce qui va bouger, puis vérifiez.</p>
+<div class="simu" data-missions="avancer,refus,deux"></div>
+<details><summary>Un coup de pouce</summary>
+<ol>
+<li><code>git switch -c idee</code>, puis modifiez <code>accueil.txt</code> et commitez.</li>
+<li>Toujours sur <code>idee</code>, modifiez encore <code>accueil.txt</code>, puis <code>git switch main</code>.</li>
+<li>Laissez la modification en plan et tapez <code>git worktree add ../atelier-main main</code>.</li>
+</ol></details>
+<p>Vous venez de vivre la raison d’être des worktrees. À la deuxième mission, votre travail en cours bloquait le changement de branche. À la troisième, vous avez ouvert <code>main</code> à côté, sans rien ranger.</p>
+
+<h2>Vérifiez que c’est acquis</h2>
+<div class="exercice qcm">
+  <p class="question">Vous commitez dans un worktree lié ouvert sur <code>idee</code>. Que se passe-t-il ?</p>
+  <div class="choix">
+    <button type="button" data-juste data-retour="Le commit entre dans le dépôt partagé et seule la branche ouverte dans ce dossier avance.">L’étiquette <code>idee</code> avance dans le dépôt</button>
+    <button type="button" data-retour="main n'est pas la branche ouverte dans ce dossier.">L’étiquette <code>main</code> avance dans le dépôt</button>
+    <button type="button" data-retour="Il n'y a pas de copie : un worktree lié utilise le même dépôt.">Une copie du dépôt le reçoit</button>
+  </div>
+</div>
+<div class="exercice qcm">
+  <p class="question">Vous avez dix branches et un seul worktree. Combien de branches sont ouvertes ?</p>
+  <div class="choix">
+    <button type="button" data-retour="Exister et être ouverte sont deux choses. Une branche fermée n'est qu'un nom.">Dix, une par branche existante</button>
+    <button type="button" data-juste data-retour="Un dossier a un seul HEAD, donc une seule branche ouverte.">Une, celle que vise HEAD</button>
+    <button type="button" data-retour="Le nombre de commits n'y change rien.">Aucune, avant le premier commit</button>
+  </div>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://git-scm.com/book/fr/v2/Les-branches-avec-Git-Les-branches-en-bref">Pro Git, « Les branches en bref »</a>, le chapitre de référence sur ce qu’est réellement une branche. Lisez-le jusqu’à « Basculer entre les branches ».</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><span></span><a href="0002-ouvrir-utiliser-fermer.html">Suivante : Ouvrir, utiliser et fermer un worktree</a></nav>
+</footer>
+</main>
+<script src="../assets/simulateur.js"></script>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

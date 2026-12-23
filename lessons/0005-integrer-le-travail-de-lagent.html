@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intégrer le travail de l’agent | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 5 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Intégrer le travail de l’agent</h1>
+<h2>Avant de commencer</h2>
+<div class="exercice qcm">
+  <p class="question">De mémoire : qu’est-ce qu’un worktree ne sépare pas ?</p>
+  <div class="choix">
+    <button type="button" data-retour="C'est précisément ce qu'il sépare.">Les fichiers modifiés de chaque dossier</button>
+    <button type="button" data-retour="Chaque worktree a son HEAD.">La branche ouverte dans chaque dossier</button>
+    <button type="button" data-juste data-retour="Les ports, comme les bases de données, appartiennent à la machine.">Le port réseau de chaque serveur</button>
+  </div>
+</div>
+<p class="chapeau">L’agent a terminé et ses tests passent. Les vôtres aussi. Git fusionne sans un mot, et pourtant le résultat est cassé. Vous allez provoquer cette situation, puis apprendre l’ordre des gestes qui l’empêche d’atteindre <code>main</code>.</p>
+
+<h2>Pourquoi une fusion propre peut être fausse</h2>
+<aside class="note">« Git ne compare que des lignes, pas des types ni des comportements. » Traduit de <a href="https://flaviocopes.com/parallel-agent-conflicts/">Flavio Copes</a></aside>
+<p>Git signale un conflit quand deux branches modifient les mêmes lignes. Si vous changez la façon d’appeler une fonction pendant que l’agent ajoute, dans un autre fichier, un appel à l’ancienne façon, aucune ligne ne se chevauche. C’est un <strong>conflit sémantique</strong>. Seuls les tests lancés sur le code <em>réuni</em> peuvent le voir.</p>
+<p>D’où la règle : <strong>on amène <code>main</code> dans le worktree de l’agent, on teste là-bas, et seulement ensuite on fusionne dans <code>main</code>.</strong></p>
+
+<h2>L’exercice</h2>
+<p>Un petit script crée un dépôt <code>boutique</code> et le worktree d’un agent qui vient de finir. Il n’écrit que dans ces deux nouveaux dossiers. <a href="../exercices/atelier-agent.sh">Lisez-le</a> avant de le lancer, comme tout script venu du web.</p>
+<pre class="copiable"><code>curl -O https://raw.githubusercontent.com/Njko/learn_worktrees/main/exercices/atelier-agent.sh
+bash atelier-agent.sh
+cd boutique</code></pre>
+<ol class="etapes">
+<li><p><strong>Relisez ce que l’agent a fait.</strong></p>
+<pre class="copiable"><code>git log --oneline main..agent/facture
+git diff main...agent/facture</code></pre>
+<aside class="note">Avec trois points, <code>git diff</code> part de l’ancêtre commun des deux branches. <a href="https://git-scm.com/docs/git-diff">Documentation de git diff</a></aside>
+<p>Notez les <strong>trois points</strong> dans <code>git diff</code> : ils montrent les changements de l’agent depuis qu’il a quitté <code>main</code>. Essayez avec deux points. Vos propres changements apparaissent à l’envers, comme si l’agent les avait annulés.</p></li>
+<li><p><strong>Vérifiez que chacun est au vert de son côté.</strong></p>
+<pre class="copiable"><code>bash tests.sh
+cd ../boutique-facture
+bash tests.sh</code></pre>
+<pre class="sortie"><code>ok     panier
+
+ok     facture
+ok     panier</code></pre></li>
+<li><p><strong>Amenez <code>main</code> chez l’agent.</strong> Vous êtes dans <code>boutique-facture</code>. Avant de lancer les tests, pariez sur le résultat.</p>
+<pre class="copiable"><code>git merge --no-edit main
+bash tests.sh</code></pre>
+<details><summary>Voir le résultat</summary>
+<pre class="sortie"><code>Merge made by the 'ort' strategy.
+...
+ÉCHEC  facture : attendu « 42,00 € », obtenu « 4200,00 € »
+ok     panier</code></pre>
+<p>Aucun conflit signalé, et une facture cent fois trop élevée. Votre <code>main</code> n’a rien subi : le problème est resté dans le worktree de l’agent.</p></details></li>
+<li><p><strong>Corrigez.</strong> Ouvrez <code>prix.sh</code> pour voir ce qui a changé, puis adaptez <code>facture.sh</code>. Relancez les tests jusqu’au vert et commitez. Dans la vraie vie, vous pouvez confier cette étape à l’agent, puisque vous êtes dans son dossier.</p>
+<details><summary>Voir la correction</summary><p>La fonction reçoit maintenant les euros et les centimes séparément. Dans <code>facture.sh</code>, remplacez <code>formater_prix 4200</code> par <code>formater_prix 42 0</code>.</p>
+<pre class="copiable"><code>bash tests.sh
+git commit -am "Adapter la facture au nouveau formater_prix"</code></pre></details></li>
+<li><p><strong>Fusionnez dans <code>main</code>, puis fermez.</strong></p>
+<pre class="copiable"><code>cd ../boutique
+git merge --no-ff --no-edit agent/facture
+bash tests.sh
+git worktree remove ../boutique-facture
+git branch -d agent/facture</code></pre>
+<aside class="note"><code>--no-ff</code> crée toujours un commit de fusion. Il suffit alors d’annuler ce commit pour retirer tout le travail de l’agent. <a href="https://flaviocopes.com/parallel-agent-conflicts/">Flavio Copes</a></aside>
+<p>Si vous passez par une pull request, l’idée est la même : mettez la branche à jour avec <code>main</code>, laissez la CI tester l’ensemble, puis fusionnez.</p></li>
+</ol>
+
+<h2>Avec plusieurs agents</h2>
+<p>Intégrez une branche à la fois. Après chaque fusion, ramenez le nouveau <code>main</code> dans les worktrees restants et retestez. Le nombre d’agents utile est limité par votre capacité à relire, pas par le nombre de dossiers.</p>
+
+<h2>De mémoire</h2>
+<div class="exercice saisie" data-attendu="git diff main\.\.\.agent/export" data-solution="git diff main...agent/export" data-retour="Trois points : on compare à partir de l'ancêtre commun.">
+  <p class="question">Affichez uniquement les changements faits sur <code>agent/export</code> depuis qu’elle a quitté <code>main</code>.</p>
+</div>
+<div class="exercice qcm">
+  <p class="question">L’agent a fini et <code>main</code> a avancé. Quel est le premier geste ?</p>
+  <div class="choix">
+    <button type="button" data-retour="Un conflit sémantique arriverait directement sur main.">Fusionner sa branche directement dans <code>main</code></button>
+    <button type="button" data-juste data-retour="Vous testez l'ensemble dans son dossier, et main reste sain.">Fusionner <code>main</code> dans sa branche isolée</button>
+    <button type="button" data-retour="Fermer vient en dernier, une fois le travail intégré.">Fermer son worktree et sa branche</button>
+  </div>
+</div>
+<div class="exercice qcm">
+  <p class="question">Quel conflit Git ne signalera-t-il jamais ?</p>
+  <div class="choix">
+    <button type="button" data-retour="C'est le conflit classique, que Git signale.">Deux textes différents pour une même ligne</button>
+    <button type="button" data-retour="Git signale ce cas (modify/delete).">Un fichier modifié ici et supprimé là</button>
+    <button type="button" data-juste data-retour="Aucune ligne commune, donc aucun conflit. Les tests sont votre seul filet.">Un appel resté à une ancienne signature</button>
+  </div>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://flaviocopes.com/parallel-agent-conflicts/">Flavio Copes, « Parallel agent conflicts »</a>, un inventaire concret des conflits que Git voit et de ceux qu’il ne voit pas. En anglais.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><a href="0004-installer-un-agent-a-cote.html">Précédente : Installer un agent à côté de vous</a><a href="0006-depanner-et-ranger.html">Suivante : Dépanner et ranger</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

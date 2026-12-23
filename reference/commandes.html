@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les commandes | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><a href="branche-ou-worktree.html">Branche ou worktree</a> <a href="travailler-avec-un-agent.html">Travailler avec un agent</a> <a href="glossaire.html">Glossaire</a></nav>
+<h1>Les commandes</h1>
+<p>Dans un chemin, <code>../projet-x</code> désigne un dossier voisin du projet.</p>
+<h2>Ouvrir</h2>
+<div class="defile"><table><tbody>
+<tr><td><code>git worktree add ../projet-x -b x</code></td><td>Nouvelle branche <code>x</code>, à partir de votre <code>HEAD</code></td></tr>
+<tr><td><code>git worktree add ../projet-x -b x main</code></td><td>Nouvelle branche <code>x</code>, à partir de <code>main</code></td></tr>
+<tr><td><code>git worktree add ../projet-x x</code></td><td>Branche <code>x</code> qui existe déjà</td></tr>
+<tr><td><code>git worktree add -d ../essai</code></td><td>Dossier jetable, sans branche</td></tr>
+<tr><td><code>claude --worktree x</code></td><td>Dossier <code>.claude/worktrees/x</code>, branche <code>worktree-x</code></td></tr>
+</tbody></table></div>
+<h2>Consulter et travailler</h2>
+<div class="defile"><table><tbody>
+<tr><td><code>git worktree list</code></td><td>Tous les dossiers et leur branche</td></tr>
+<tr><td><code>git worktree list -v</code></td><td>Avec la raison d’un verrou ou d’un <code>prunable</code></td></tr>
+<tr><td><code>git -C ../projet-x status</code></td><td>Une commande Git dans un autre dossier</td></tr>
+<tr><td><code>git log --oneline main..x</code></td><td>Les commits de <code>x</code> absents de <code>main</code></td></tr>
+<tr><td><code>git diff main...x</code></td><td>Les changements de <code>x</code> depuis son départ de <code>main</code></td></tr>
+</tbody></table></div>
+<h2>Fermer</h2>
+<div class="defile"><table><tbody>
+<tr><td><code>git worktree remove ../projet-x</code></td><td>Supprime le dossier. Refuse s’il reste des modifications ou des fichiers non suivis. N’avertit pas pour les fichiers ignorés, comme <code>.env</code></td></tr>
+<tr><td><code>git branch -d x</code></td><td>Supprime la branche, si elle est fusionnée. À faire après <code>remove</code></td></tr>
+</tbody></table></div>
+<h2>Dépanner</h2>
+<div class="defile"><table><thead><tr><th>Ce que vous voyez</th><th>Ce qui se passe</th><th>Quoi faire</th></tr></thead><tbody>
+<tr><td><code>already used by worktree at …</code></td><td>La branche est ouverte ailleurs</td><td>Allez dans le dossier indiqué</td></tr>
+<tr><td><code>contains modified or untracked files</code></td><td>Il reste du travail non commité</td><td>Commitez. <code>--force</code> seulement pour tout jeter</td></tr>
+<tr><td><code>prunable</code>, dossier effacé</td><td>Git garde un enregistrement périmé</td><td><code>git worktree prune -v</code></td></tr>
+<tr><td><code>prunable</code>, dossier déplacé</td><td>Git cherche à l’ancien endroit</td><td><code>git worktree repair ../nouveau</code></td></tr>
+<tr><td><code>cannot remove a locked working tree</code></td><td>Un verrou le protège</td><td>Vérifiez que l’agent a fini, puis <code>git worktree unlock</code></td></tr>
+</tbody></table></div>
+<p>Source : <a href="https://git-scm.com/docs/git-worktree">documentation de git worktree</a>. Messages relevés avec Git 2.43.</p>
+</main>
+</body>
+</html>

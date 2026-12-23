@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer un agent à côté de vous | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 4 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Installer un agent à côté de vous</h1>
+<h2>Avant de commencer</h2>
+<div class="exercice qcm">
+  <p class="question">De mémoire : que contient un worktree tout neuf ?</p>
+  <div class="choix">
+    <button type="button" data-juste data-retour="Donc ni .env ni dépendances. C'est le point de départ de cette leçon.">Uniquement les fichiers suivis par Git</button>
+    <button type="button" data-retour="Les fichiers ignorés et non suivis restent dans l'autre dossier.">Tous les fichiers du dossier principal</button>
+    <button type="button" data-retour="La branche est extraite dès l'ouverture.">Aucun fichier avant le premier commit</button>
+  </div>
+</div>
+<p class="chapeau">Deux auteurs dans le même dossier s’écrasent mutuellement. Vous enregistrez un fichier que l’agent est en train de réécrire, ou il commite vos brouillons avec les siens. La règle qui l’évite tient en une ligne.</p>
+
+<p class="chapeau"><strong>Une tâche, une branche, un worktree.</strong></p>
+<p>Vous gardez <span class="vous">votre dossier</span>. L’agent reçoit <span class="agent">le sien</span>. Vous vous retrouvez dans <span class="partage">l’historique</span>, par des commits.</p>
+
+<h2>Préparer le poste de l’agent</h2>
+<ol class="etapes">
+<li><p><strong>Commitez d’abord ce dont il a besoin.</strong> Il partira d’un commit, donc il ne verra pas vos modifications en cours.</p></li>
+<li><p><strong>Ouvrez le worktree en nommant la base.</strong></p>
+<pre class="copiable"><code>git fetch
+git worktree add ../boutique-facture -b agent/facture --no-track origin/main</code></pre>
+<aside class="note">Sans base indiquée, la branche part de votre <code>HEAD</code>, quel qu’il soit. <code>--no-track</code> évite que la branche suive <code>origin/main</code>, ce que Git fait par défaut quand la base est une branche distante. <a href="https://git-scm.com/docs/git-worktree">Documentation</a></aside>
+<p>Le préfixe <code>agent/</code> permet de voir d’un coup d’œil à qui appartient chaque branche.</p></li>
+<li><p><strong>Rendez le dossier utilisable.</strong> Copiez la configuration locale et installez les dépendances.</p>
+<pre class="copiable"><code>cp .env ../boutique-facture/.env
+cd ../boutique-facture
+npm install</code></pre>
+<p>Remplacez <code>npm install</code> par la commande de votre projet.</p></li>
+<li><p><strong>Lancez l’agent dans ce dossier</strong>, pas dans le vôtre.</p></li>
+</ol>
+
+<h3>Le raccourci de Claude Code</h3>
+<pre class="copiable"><code>claude --worktree facture</code></pre>
+<aside class="note">Comportement décrit dans la <a href="https://code.claude.com/docs/fr/worktrees">documentation de Claude Code</a>, lue en décembre 2026.</aside>
+<p>Cette commande crée le dossier <code>.claude/worktrees/facture</code> et la branche <code>worktree-facture</code>, à partir de la branche par défaut du dépôt distant. Deux réglages à faire une fois :</p>
+<ul>
+<li>ajoutez <code>.claude/worktrees/</code> à votre <code>.gitignore</code> ;</li>
+<li>créez un fichier <code>.worktreeinclude</code> qui liste les fichiers ignorés à copier, par exemple <code>.env</code>.</li>
+</ul>
+
+<h2>Ce que le worktree n’isole pas</h2>
+<aside class="note">Limites détaillées par <a href="https://developer.upsun.com/posts/ai/git-worktrees-for-parallel-ai-coding-agents">Upsun</a> et <a href="https://flaviocopes.com/parallel-agent-conflicts/">Flavio Copes</a>.</aside>
+<p>Le worktree sépare les fichiers. Il ne sépare pas la machine. Deux serveurs de développement veulent le même port. Deux suites de tests vident la même base de données. Donnez à chaque worktree son port et sa base, dans son propre <code>.env</code>.</p>
+<pre class="sortie"><code># boutique/.env                 # boutique-facture/.env
+PORT=3000                       PORT=3010
+DATABASE_NAME=boutique          DATABASE_NAME=boutique_facture</code></pre>
+<div class="attention"><p><strong>Ce n’est pas non plus un bac à sable.</strong> Depuis son dossier, un agent peut toujours atteindre le vôtre avec une commande shell, et il partage vos branches. Ce sont les permissions de l’agent, ou un conteneur, qui posent cette limite.</p></div>
+
+<h2>Donner un périmètre</h2>
+<p>Séparer les dossiers retarde les conflits, sans les supprimer. Ce qui les évite, c’est de découper le travail. Changez vous-même, et d’abord, ce dont les deux côtés dépendent : types, schéma, fichiers de verrouillage. Ouvrez le worktree de l’agent ensuite.</p>
+<pre class="copiable"><code>Tâche : ajouter l'export de la facture.
+Tu travailles dans ce worktree, sur la branche agent/facture.
+Tu peux modifier : facture/, tests/facture/.
+Tu ne modifies pas : prix/, le schéma, le fichier de verrouillage.
+Si tu as besoin d'y toucher, arrête-toi et dis-le-moi.
+Fais de petits commits. N'utilise pas git stash.
+Ne fusionne pas et ne supprime aucune branche.
+C'est terminé quand les tests passent.</code></pre>
+
+<h2>Triez</h2>
+<p>Votre agent et vous avez chacun votre worktree. Que reste-t-il à séparer vous-même ?</p>
+<div class="exercice tri" data-cases="ok:Déjà séparé|vous:À séparer">
+  <p data-case="ok" data-retour="Chaque dossier a ses fichiers.">Vos modifications non commitées de <code>panier.js</code></p>
+  <p data-case="vous" data-retour="Le port appartient à la machine. Donnez-en un par worktree.">Le port 3000 du serveur local</p>
+  <p data-case="vous" data-retour="Une migration lancée par l'agent changerait aussi votre base.">La base de données de développement</p>
+  <p data-case="ok" data-retour="Chaque worktree a le sien, à installer.">Le contenu de <code>node_modules</code></p>
+  <p data-case="vous" data-retour="La pile est commune. La consigne la plus simple est de ne pas s'en servir.">Les remises de <code>git stash</code></p>
+  <p data-case="ok" data-retour="L'index est propre au worktree.">Les fichiers préparés par <code>git add</code></p>
+</div>
+
+<div class="exercice qcm">
+  <p class="question">Vous devez changer une fonction que l’agent va utiliser. Quel ordre choisir ?</p>
+  <div class="choix">
+    <button type="button" data-retour="Il écrirait son code contre l'ancienne version. La leçon 5 montre ce que ça donne.">Lancer l’agent, puis changer la fonction</button>
+    <button type="button" data-juste data-retour="Commitez-la sur main, puis ouvrez son worktree depuis ce commit.">Changer la fonction, puis lancer l’agent</button>
+    <button type="button" data-retour="C'est le même problème, en plus difficile à repérer.">Changer la fonction pendant qu’il travaille</button>
+  </div>
+</div>
+<div class="exercice saisie" data-attendu="git worktree add \.\./boutique-export/? -b agent/export main||git worktree add -b agent/export \.\./boutique-export/? main" data-solution="git worktree add ../boutique-export -b agent/export main" data-retour="Chemin, nouvelle branche, puis base.">
+  <p class="question">Ouvrez <code>../boutique-export</code> pour un agent, sur la nouvelle branche <code>agent/export</code>, en partant de votre branche <code>main</code> locale.</p>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://code.claude.com/docs/fr/worktrees">Claude Code, « Worktrees »</a>, la page officielle, qui couvre l’option --worktree, .worktreeinclude et le nettoyage. La plupart des principes valent pour tout agent.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><a href="0003-ce-que-les-worktrees-partagent.html">Précédente : Ce que les worktrees partagent</a><a href="0005-integrer-le-travail-de-lagent.html">Suivante : Intégrer le travail de l’agent</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

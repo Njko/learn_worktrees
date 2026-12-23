@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ouvrir, utiliser et fermer un worktree | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 2 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Ouvrir, utiliser et fermer un worktree</h1>
+<h2>Avant de commencer</h2>
+<div class="exercice qcm">
+  <p class="question">De mémoire : qu’est-ce qu’une branche ?</p>
+  <div class="choix">
+    <button type="button" data-retour="C'est la définition du worktree.">Un dossier avec ses propres fichiers</button>
+    <button type="button" data-juste data-retour="Un pointeur léger, qui avance à chaque commit.">Un nom posé sur un commit</button>
+    <button type="button" data-retour="Ça, c'est un clone.">Une copie complète du dépôt local</button>
+  </div>
+</div>
+<p class="chapeau">Dix minutes dans votre terminal. Vous allez parcourir le cycle complet, de l’ouverture à la fermeture, dans un dépôt jetable. Il vous faut Git et un terminal, ou Git Bash sous Windows.</p>
+
+<h2>Le cycle en vrai</h2>
+<ol class="etapes">
+<li><p><strong>Créez le dépôt d’essai</strong> dans un dossier où vous rangez vos projets.</p>
+<pre class="copiable"><code>git init atelier
+cd atelier
+git switch -c main 2&gt;/dev/null
+echo "Bonjour" &gt; accueil.txt
+git add accueil.txt
+git commit -m "Premier commit"</code></pre></li>
+<li><p><strong>Ouvrez un worktree</strong> sur une nouvelle branche <code>titre</code>.</p>
+<pre class="copiable"><code>git worktree add ../atelier-titre -b titre</code></pre>
+<pre class="sortie"><code>Preparing worktree (new branch 'titre')
+HEAD is now at 7fa9537 Premier commit</code></pre>
+<aside class="note">Sans <code>-b</code>, Git donne à la branche le nom du dossier. <code>git worktree add ../hotfix</code> crée la branche <code>hotfix</code>. <a href="https://git-scm.com/docs/git-worktree">Documentation</a></aside>
+<p>Le chemin vient d’abord, la branche ensuite. <code>-b</code> crée la branche. Pour ouvrir une branche qui existe déjà, on écrit <code>git worktree add ../dossier branche</code>.</p></li>
+<li><p><strong>Regardez où vous en êtes.</strong></p>
+<pre class="copiable"><code>git worktree list</code></pre>
+<pre class="sortie"><code>/projets/atelier        7fa9537 [main]
+/projets/atelier-titre  7fa9537 [titre]</code></pre></li>
+<li><p><strong>Travaillez dans le second dossier.</strong> Avant d’exécuter la dernière ligne, prédisez ce qu’elle affichera.</p>
+<pre class="copiable"><code>cd ../atelier-titre
+echo "Bonjour à tous" &gt; accueil.txt
+cat ../atelier/accueil.txt</code></pre>
+<details><summary>Voir la réponse</summary><p><code>Bonjour</code>. Les fichiers sont propres à chaque dossier. Votre modification n’existe que dans <code>atelier-titre</code>.</p></details></li>
+<li><p><strong>Essayez de fermer trop tôt.</strong></p>
+<pre class="copiable"><code>cd ../atelier
+git worktree remove ../atelier-titre</code></pre>
+<pre class="sortie"><code>fatal: '../atelier-titre' contains modified or untracked files, use --force to delete it</code></pre>
+<p>Git refuse, car vous perdriez une modification non commitée. N’ajoutez pas <code>--force</code> par réflexe. Commitez.</p>
+<pre class="copiable"><code>git -C ../atelier-titre commit -am "Nouveau titre"</code></pre>
+<p><code>-C</code> exécute la commande comme si vous étiez dans l’autre dossier.</p></li>
+<li><p><strong>Récupérez le travail, puis fermez.</strong></p>
+<pre class="copiable"><code>git merge titre
+git worktree remove ../atelier-titre
+git branch -d titre</code></pre>
+<p>Vous n’avez rien eu à pousser ni à récupérer pour fusionner. Le commit fait dans l’autre dossier était déjà dans le dépôt commun.</p></li>
+</ol>
+
+<div class="attention"><p><strong>Fermer le worktree ne supprime pas la branche.</strong> Ce sont deux objets, donc deux commandes. L’ordre compte aussi : Git refuse de supprimer une branche tant qu’un worktree l’a ouverte.</p></div>
+
+<h2>Où ranger ces dossiers</h2>
+<p>Placez-les à côté du projet, avec son nom en préfixe : <code>../atelier-titre</code>, <code>../atelier-facture</code>. Si vous les mettez à l’intérieur du dépôt, ajoutez leur dossier parent au <code>.gitignore</code>, sinon ils apparaîtront comme des fichiers non suivis.</p>
+
+<h2>De mémoire</h2>
+<p>Écrivez les commandes sans remonter aux exemples.</p>
+<div class="exercice saisie" data-attendu="git worktree add \.\./boutique-panier/? -b panier( HEAD| main)?||git worktree add -b panier \.\./boutique-panier/?( HEAD| main)?" data-solution="git worktree add ../boutique-panier -b panier" data-retour="Le chemin d'un côté, -b et la nouvelle branche de l'autre.">
+  <p class="question">Ouvrez un worktree dans <code>../boutique-panier</code> sur une nouvelle branche <code>panier</code>.</p>
+</div>
+<div class="exercice saisie" data-attendu="git worktree add \.\./boutique-correctif/? correctif" data-solution="git worktree add ../boutique-correctif correctif" data-retour="Pas de -b, puisque la branche existe.">
+  <p class="question">La branche <code>correctif</code> existe déjà. Ouvrez-la dans <code>../boutique-correctif</code>.</p>
+</div>
+<div class="exercice saisie" data-attendu="git worktree remove (\.\./)?boutique-correctif/?" data-solution="git worktree remove ../boutique-correctif" data-retour="La branche correctif existe encore. git branch -d correctif la supprimerait.">
+  <p class="question">Le travail est fusionné. Fermez le worktree <code>../boutique-correctif</code>.</p>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://git-scm.com/docs/git-worktree">La documentation de git worktree</a>, lisez la section Description et l’exemple final, celui du correctif urgent demandé en plein remaniement.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><a href="0001-une-branche-nest-pas-un-dossier.html">Précédente : Une branche n’est pas un dossier</a><a href="0003-ce-que-les-worktrees-partagent.html">Suivante : Ce que les worktrees partagent</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

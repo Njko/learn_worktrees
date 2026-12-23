@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travailler avec un agent : la liste de contrôle | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><a href="commandes.html">Les commandes</a> <a href="branche-ou-worktree.html">Branche ou worktree</a> <a href="glossaire.html">Glossaire</a></nav>
+<h1>Travailler avec un agent : la liste de contrôle</h1>
+<p class="chapeau">Une tâche, une branche, un worktree.</p>
+<h2>Avant de lancer l’agent</h2>
+<ol>
+<li>Le travail partagé (types, schéma, signatures) est déjà commité sur <code>main</code>.</li>
+<li>Le worktree est ouvert depuis une base explicite : <code>git worktree add ../projet-x -b agent/x main</code>.</li>
+<li><code>.env</code> est copié et les dépendances sont installées.</li>
+<li>Le port et la base de données diffèrent des vôtres.</li>
+<li>La consigne dit ce qu’il peut modifier, ce qu’il ne doit pas toucher et quand c’est fini.</li>
+</ol>
+<h2>Pendant</h2>
+<ol>
+<li>Vous n’éditez pas dans son dossier, et il n’édite pas dans le vôtre.</li>
+<li>Il fait de petits commits.</li>
+<li>Personne n’utilise <code>git stash</code>, car la pile est commune.</li>
+<li>S’il doit toucher au code partagé, il s’arrête et vous le dit.</li>
+</ol>
+<h2>Pour intégrer</h2>
+<ol>
+<li>Relire : <code>git diff main...agent/x</code>.</li>
+<li>Dans son worktree : <code>git merge main</code>, puis les tests.</li>
+<li>Corriger là-bas, jusqu’au vert.</li>
+<li>Dans votre dossier, sur <code>main</code> : <code>git merge --no-ff agent/x</code>, puis les tests.</li>
+<li>S’il reste d’autres agents, ramener le nouveau <code>main</code> chez chacun.</li>
+</ol>
+<h2>Pour fermer</h2>
+<ol>
+<li>Sauver les fichiers ignorés utiles, qui seront supprimés sans avertissement.</li>
+<li><code>git worktree remove ../projet-x</code></li>
+<li><code>git branch -d agent/x</code></li>
+</ol>
+<p>Sources : <a href="https://code.claude.com/docs/fr/worktrees">Claude Code</a>, <a href="https://flaviocopes.com/parallel-agent-conflicts/">Flavio Copes</a>, <a href="https://developer.upsun.com/posts/ai/git-worktrees-for-parallel-ai-coding-agents">Upsun</a>.</p>
+</main>
+</body>
+</html>

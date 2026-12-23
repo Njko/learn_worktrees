@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branche ou worktree | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><a href="commandes.html">Les commandes</a> <a href="travailler-avec-un-agent.html">Travailler avec un agent</a> <a href="glossaire.html">Glossaire</a></nav>
+<h1>Branche ou worktree</h1>
+<p class="chapeau">La branche dit quelle ligne de travail. Le worktree dit dans quel dossier. Un worktree ouvre une branche, il ne la remplace pas.</p>
+<h2>Que choisir</h2>
+<div class="defile"><table><thead><tr><th>Situation</th><th>Choix</th></tr></thead><tbody>
+<tr><td>Une tâche après l’autre, dans un dossier propre</td><td>Une branche</td></tr>
+<tr><td>Un agent travaille en même temps que vous</td><td>Une branche et un worktree pour l’agent</td></tr>
+<tr><td>Une urgence, avec un chantier en cours</td><td>Une branche et un worktree, fermés dans la foulée</td></tr>
+<tr><td>Faire tourner deux versions côte à côte</td><td>Deux worktrees, deux ports</td></tr>
+<tr><td>Regarder un ancien commit</td><td>Un worktree jetable, avec <code>-d</code></td></tr>
+<tr><td>Un agent à qui vous ne faites pas confiance</td><td>Un conteneur ou une machine à part. Un worktree ne suffit pas</td></tr>
+</tbody></table></div>
+<h2>Ce qui est partagé</h2>
+<div class="defile"><table><thead><tr><th>Propre à chaque worktree</th><th>Partagé dans le dépôt</th><th>Partagé par la machine</th></tr></thead><tbody>
+<tr><td>Fichiers sur le disque</td><td>Commits</td><td>Ports réseau</td></tr>
+<tr><td><code>HEAD</code>, la branche ouverte</td><td>Branches et tags</td><td>Bases de données locales</td></tr>
+<tr><td>Index, préparé par <code>git add</code></td><td>Remises de <code>git stash</code></td><td>Docker et ses conteneurs</td></tr>
+<tr><td>Fichiers ignorés : <code>.env</code>, dépendances</td><td>Configuration et hooks</td><td>Caches globaux</td></tr>
+</tbody></table></div>
+<p>Sources : <a href="https://git-scm.com/docs/git-worktree">git worktree</a>, <a href="https://git-scm.com/docs/gitrepository-layout">gitrepository-layout</a>, <a href="https://developer.upsun.com/posts/ai/git-worktrees-for-parallel-ai-coding-agents">Upsun</a>.</p>
+</main>
+</body>
+</html>
