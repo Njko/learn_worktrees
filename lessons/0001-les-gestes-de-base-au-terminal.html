@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les gestes de base au terminal | Worktrees Git</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="page">
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 1 sur 7</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<h1>Les gestes de base au terminal</h1>
+<p class="chapeau">La suite du cours se passe au terminal, et une dizaine de commandes suffisent. À la fin de cette leçon, vous aurez fait passer une modification d’un fichier jusqu’à <code>main</code> sans quitter le clavier.</p>
+
+<h2>Se déplacer</h2>
+<p>Un terminal est toujours <em>dans</em> un dossier, et Git agit sur ce dossier-là. Avec les worktrees, vous en aurez plusieurs : savoir où vous êtes devient essentiel.</p>
+<div class="defile"><table><tbody>
+<tr><td><code>pwd</code></td><td>Affiche le dossier où vous êtes</td></tr>
+<tr><td><code>ls</code></td><td>Liste ce qu’il contient. <code>ls -a</code> montre aussi les fichiers cachés, comme <code>.git</code></td></tr>
+<tr><td><code>cd carnet</code></td><td>Entre dans le dossier <code>carnet</code></td></tr>
+<tr><td><code>cd ..</code></td><td>Remonte dans le dossier parent</td></tr>
+<tr><td><code>cd ../atelier</code></td><td>Remonte, puis entre dans <code>atelier</code>, le dossier voisin</td></tr>
+<tr><td><code>cat note.txt</code></td><td>Affiche le contenu d’un fichier</td></tr>
+<tr><td><code>echo "texte" &gt; note.txt</code></td><td>Remplace le contenu du fichier. Avec <code>&gt;&gt;</code>, ajoute à la fin</td></tr>
+</tbody></table></div>
+<p>Retenez <code>../</code>. Il reviendra dans presque toutes les commandes du cours.</p>
+
+<h2>Les trois étapes d’un commit</h2>
+<aside class="note">Pro Git décrit ce cycle : on modifie, on indexe, on valide, puis on recommence. <a href="https://git-scm.com/book/fr/v2/Les-bases-de-Git-Enregistrer-des-modifications-dans-le-d%C3%A9p%C3%B4t">Enregistrer des modifications</a></aside>
+<ol>
+<li><strong>Vous modifiez</strong> un fichier. Il est changé sur le disque, et Git n’a rien enregistré.</li>
+<li><strong>Vous préparez</strong> le commit avec <code>git add</code>. Le changement entre dans l’<strong>index</strong>, la liste de ce qui partira.</li>
+<li><strong>Vous enregistrez</strong> avec <code>git commit</code>. L’index devient un commit.</li>
+</ol>
+<p>À tout moment, <code>git status</code> vous dit où en est chaque fichier. Dans le doute, commencez par lui. Il ne modifie rien.</p>
+
+<h2>Faites-le</h2>
+<p>Ouvrez un terminal, ou Git Bash sous Windows, dans un dossier où vous rangez vos projets. Tapez les commandes plutôt que de les copier : c’est ce qui les fixe.</p>
+<ol class="etapes">
+<li><p><strong>Vérifiez que Git est là et sait qui vous êtes.</strong></p>
+<pre class="copiable"><code>git --version
+git config --global user.name
+git config --global user.email</code></pre>
+<p>Si les deux dernières lignes n’affichent rien, renseignez-les, sinon Git refusera de commiter :</p>
+<pre class="sortie"><code>git config --global user.name "Votre nom"
+git config --global user.email "vous@exemple.fr"</code></pre></li>
+<li><p><strong>Créez un dépôt et un fichier.</strong></p>
+<pre class="copiable"><code>git init carnet
+cd carnet
+git switch -c main 2&gt;/dev/null
+echo "Lundi" &gt; note.txt
+git status</code></pre>
+<p>Git signale <code>note.txt</code> comme non suivi (<em>untracked</em>). La ligne <code>git switch</code> nomme votre branche <code>main</code> si ce n’est pas déjà le cas.</p></li>
+<li><p><strong>Préparez, puis enregistrez.</strong> Avant le second <code>git status</code>, prédisez ce qu’il dira.</p>
+<pre class="copiable"><code>git add note.txt
+git status
+git commit -m "Ajouter la note"
+git status</code></pre>
+<pre class="sortie"><code>On branch main
+nothing to commit, working tree clean</code></pre>
+<p>Selon votre installation, ce message peut s’afficher en français. Il veut dire que tout est enregistré.</p></li>
+<li><p><strong>Créez une branche et changez le fichier.</strong> <code>git diff</code> montre ce qui n’est pas encore préparé.</p>
+<pre class="copiable"><code>git switch -c mardi
+echo "Mardi" &gt;&gt; note.txt
+git diff</code></pre></li>
+<li><p><strong>Commitez en une fois.</strong> <code>-a</code> prépare tous les fichiers déjà suivis, <code>-m</code> donne le message.</p>
+<pre class="copiable"><code>git commit -am "Ajouter mardi"</code></pre>
+<p><code>-a</code> ignore les fichiers nouveaux. Pour ceux-là, il faut toujours un <code>git add</code>.</p></li>
+<li><p><strong>Revenez sur <code>main</code>.</strong> Que contient le fichier, à votre avis ?</p>
+<pre class="copiable"><code>git switch main
+cat note.txt</code></pre>
+<details><summary>Voir la réponse</summary><p>Seulement <code>Lundi</code>. Git a réécrit le fichier pour qu’il corresponde à <code>main</code>. La ligne « Mardi » est à l’abri dans le commit de l’autre branche.</p></details></li>
+<li><p><strong>Fusionnez, puis regardez l’historique.</strong> La fusion amène l’autre branche dans celle où vous êtes.</p>
+<pre class="copiable"><code>git merge mardi
+git log --oneline --graph --all</code></pre>
+<pre class="sortie"><code>* 4c1f0ab (HEAD -&gt; main, mardi) Ajouter mardi
+* 91d2e7c Ajouter la note</code></pre>
+<p>Chaque ligne est un commit, avec son identifiant court. Les vôtres seront différents. Entre parenthèses, les branches qui pointent dessus.</p></li>
+</ol>
+
+<h2>Si le terminal semble bloqué</h2>
+<ul>
+<li><strong>Un long texte et deux-points en bas de l’écran :</strong> Git affiche page par page. Appuyez sur <kbd>q</kbd> pour sortir.</li>
+<li><strong>Un éditeur s’ouvre pendant un commit ou une fusion :</strong> Git attend un message. Si c’est Vim, tapez <kbd>Échap</kbd>, puis <code>:wq</code> et <kbd>Entrée</kbd> pour accepter le texte proposé.</li>
+<li><strong>Une commande ne rend pas la main :</strong> <kbd>Ctrl</kbd> + <kbd>C</kbd> l’interrompt.</li>
+</ul>
+
+<h2>De mémoire</h2>
+<div class="exercice saisie" data-attendu="git status" data-solution="git status" data-retour="Elle donne la branche ouverte et l'état des fichiers, sans rien modifier.">
+  <p class="question">Vous ne savez plus où vous en êtes. Quelle commande Git tapez-vous en premier ?</p>
+</div>
+<div class="exercice saisie" data-attendu="git switch -c essai||git checkout -b essai" data-solution="git switch -c essai" data-retour="-c crée la branche. Sans -c, git switch ouvre une branche qui existe déjà.">
+  <p class="question">Créez une branche <code>essai</code> et passez dessus.</p>
+</div>
+<div class="exercice qcm">
+  <p class="question">Vous êtes sur <code>main</code> et tapez <code>git merge essai</code>. Quelle branche avance ?</p>
+  <div class="choix">
+    <button type="button" data-juste data-retour="La fusion agit toujours sur la branche ouverte.">La branche <code>main</code>, où vous êtes</button>
+    <button type="button" data-retour="essai est la source. Elle ne bouge pas.">La branche <code>essai</code>, que vous nommez</button>
+    <button type="button" data-retour="Seule la branche ouverte avance.">Les deux branches, en même temps</button>
+  </div>
+</div>
+<div class="exercice qcm">
+  <p class="question">Vous créez <code>liste.txt</code>, puis tapez <code>git commit -am "Liste"</code>. Le fichier part-il ?</p>
+  <div class="choix">
+    <button type="button" data-retour="-a ne prépare que les fichiers déjà suivis.">Oui, grâce à l’option <code>-a</code></button>
+    <button type="button" data-retour="-m ne sert qu'à donner le message.">Oui, grâce à l’option <code>-m</code></button>
+    <button type="button" data-juste data-retour="Un fichier nouveau n'est pas suivi tant que git add ne l'a pas ajouté.">Non, sans un <code>git add</code></button>
+  </div>
+</div>
+
+<footer class="suite">
+<p><strong>À lire :</strong> <a href="https://git-scm.com/book/fr/v2/Les-bases-de-Git-Enregistrer-des-modifications-dans-le-d%C3%A9p%C3%B4t">Pro Git, « Enregistrer des modifications dans le dépôt »</a>, le chapitre qui détaille git status, git add et git commit, avec les messages en français.</p>
+<p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
+<nav class="navigation" aria-label="Leçons"><span></span><a href="0002-une-branche-nest-pas-un-dossier.html">Suivante : Une branche n’est pas un dossier</a></nav>
+</footer>
+</main>
+<script src="../assets/cours.js"></script>
+</body>
+</html>

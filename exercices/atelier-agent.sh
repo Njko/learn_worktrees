@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prépare l'exercice de la leçon 5 : un dépôt « boutique » et le worktree d'un agent.
+# Prépare l'exercice de la leçon 6 : un dépôt « boutique » et le worktree d'un agent.
 # Crée deux dossiers dans le dossier courant : boutique/ et boutique-facture/.
 # Ne touche à rien d'autre. Pour tout effacer : supprimez ces deux dossiers.
 set -euo pipefail

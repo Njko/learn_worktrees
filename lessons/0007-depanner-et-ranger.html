@@ -9,7 +9,7 @@
 </head>
 <body>
 <main class="page">
-<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 6 sur 6</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
+<nav class="barre" aria-label="Cours"><a href="../index.html">Worktrees Git</a><span>Leçon 7 sur 7</span><a href="../reference/commandes.html">Commandes</a><a href="../reference/glossaire.html">Glossaire</a></nav>
 <h1>Dépanner et ranger</h1>
 <h2>Avant de commencer</h2>
 <div class="exercice saisie" data-attendu="git diff main\.\.\.agent/facture" data-solution="git diff main...agent/facture" data-retour="Avec trois points.">
@@ -18,7 +18,7 @@
 <p class="chapeau">Tôt ou tard, vous supprimerez un worktree à la main ou vous déplacerez un dossier. Rien de grave : il suffit de savoir lire <code>git worktree list</code>. Vous allez casser deux worktrees exprès, puis les réparer.</p>
 
 <h2>Casser, puis réparer</h2>
-<p>Reprenez le dépôt <code>atelier</code> de la leçon 2, ou n’importe quel dépôt d’essai.</p>
+<p>Reprenez le dépôt <code>atelier</code> de la leçon 3, ou n’importe quel dépôt d’essai.</p>
 <ol class="etapes">
 <li><p><strong>Ouvrez deux worktrees et maltraitez-les.</strong> L’un est effacé sans prévenir Git, l’autre est déplacé.</p>
 <pre class="copiable"><code>git worktree add ../essai-a
@@ -56,7 +56,7 @@ git branch --merged main</code></pre>
 <aside class="note">La documentation déconseille les worktrees multiples sur un dépôt qui contient des sous-modules : leur prise en charge est incomplète. <a href="https://git-scm.com/docs/git-worktree#_bugs">Section Bugs</a></aside>
 
 <h2>Bilan du cours</h2>
-<p>Ces questions mélangent les six leçons, volontairement. Répondez sans remonter dans les pages.</p>
+<p>Ces questions mélangent les sept leçons, volontairement. Répondez sans remonter dans les pages.</p>
 <div class="exercice qcm">
   <p class="question"><code>git switch panier</code> répond « already used by worktree ». Que faire ?</p>
   <div class="choix">
@@ -96,7 +96,7 @@ git branch --merged main</code></pre>
 <footer class="suite">
 <p><strong>À lire :</strong> <a href="https://git-scm.com/docs/git-worktree#_commands">Les sous-commandes prune, repair et lock</a>, la section Commands de la documentation, courte et précise.</p>
 <p>Quelque chose reste flou, ou une sortie diffère chez vous ? Posez la question à votre agent dans le fil du projet. Il est là pour ça, et le cours s’ajustera.</p>
-<nav class="navigation" aria-label="Leçons"><a href="0005-integrer-le-travail-de-lagent.html">Précédente : Intégrer le travail de l’agent</a><a href="../index.html">Retour au sommaire</a></nav>
+<nav class="navigation" aria-label="Leçons"><a href="0006-integrer-le-travail-de-lagent.html">Précédente : Intégrer le travail de l’agent</a><a href="../index.html">Retour au sommaire</a></nav>
 </footer>
 </main>
 <script src="../assets/cours.js"></script>

@@ -11,7 +11,7 @@ Travailler en parallèle d'un agent IA sur la même base de code sans que l'un �
 
 ## Contraintes
 - Cours en français, leçons courtes publiées sur GitHub Pages
-- Niveau de départ supposé, à confirmer : `commit`, `switch` et `merge` sont déjà connus
+- Niveau de départ : pratique de Git sans la ligne de commande. La leçon 1 pose les commandes de base
 
 ## Hors périmètre
 - Orchestrer de grandes flottes d'agents
